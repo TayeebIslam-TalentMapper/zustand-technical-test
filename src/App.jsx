@@ -1,53 +1,43 @@
-import { useState } from 'react'
 import { Layout, Menu, Typography } from 'antd'
 import { TeamOutlined, SearchOutlined, DashboardOutlined, BulbOutlined } from '@ant-design/icons'
-import SkillSearch from './components/SkillSearch'
-import EmployeeList from './components/EmployeeList'
-import Readiness from './components/Readiness'
-import EmployeeCacheTest from './components/EmployeeCacheTest'
+import { Outlet, useRouter, useRouterState } from '@tanstack/react-router'
 import useUIStore from './store/uiStore'
 import useThemeStore from './store/themeStore'
 
-const { Header, Content, Sider } = Layout
-const { Title } = Typography
+
+const { Header, Content, Sider } = Layout;
+const { Title } = Typography;
 
 function App() {
-  const [currentView, setCurrentView] = useState('employees')
-  const sidebarCollapsed = useUIStore(state => state.sidebarCollapsed)
-  const toggleSidebar = useUIStore(state => state.toggleSidebar)
-  const theme = useThemeStore(state => state.theme)
-  const toggleTheme = useThemeStore(state => state.toggleTheme)
+  const sidebarCollapsed = useUIStore(state => state.sidebarCollapsed);
+  const toggleSidebar = useUIStore(state => state.toggleSidebar);
+  const theme = useThemeStore(state => state.theme);
+  const toggleTheme = useThemeStore(state => state.toggleTheme);
+  const router = useRouter();
+  const { location } = useRouterState();
 
   const menuItems = [
     {
-      key: 'employees',
+      key: '/',
       icon: <TeamOutlined />,
       label: 'Employees',
     },
     {
-      key: 'skills',
+      key: '/skills',
       icon: <SearchOutlined />,
       label: 'Skills',
     },
     {
-      key: 'readiness',
+      key: '/readiness',
       icon: <DashboardOutlined />,
       label: 'Readiness',
     },
     {
-      key: 'cachetest',
-      icon: <DashboardOutlined />, // You can use a different icon
+      key: '/cachetest',
+      icon: <DashboardOutlined />,
       label: 'Cache Test',
     },
-  ]
-
-  const renderContent = () => {
-    if (currentView === 'employees') return <EmployeeList />
-    if (currentView === 'skills') return <SkillSearch />
-    if (currentView === 'readiness') return <Readiness />
-    if (currentView === 'cachetest') return <EmployeeCacheTest />
-    return null
-  }
+  ];
 
   return (
     <Layout style={{ minHeight: '100vh', background: theme === 'dark' ? '#141414' : '#f0f2f5' }}>
@@ -82,10 +72,10 @@ function App() {
           </div>
           <Menu
             mode="inline"
-            selectedKeys={[currentView]}
+            selectedKeys={[location.pathname === '/' ? '/' : location.pathname]}
             style={{ height: '100%', borderRight: 0 }}
             items={menuItems}
-            onClick={({ key }) => setCurrentView(key)}
+            onClick={({ key }) => router.navigate({ to: key })}
           />
         </Sider>
         <Layout style={{ padding: '24px' }}>
@@ -97,7 +87,7 @@ function App() {
               minHeight: 280,
             }}
           >
-            {renderContent()}
+            <Outlet />
           </Content>
         </Layout>
       </Layout>

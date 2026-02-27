@@ -1,11 +1,13 @@
 import { Card, List, Avatar, Tag, Typography, Space, Spin } from 'antd'
 import { UserOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
+import { useRouter } from '@tanstack/react-router'
 import axios from 'axios'
 
 const { Title, Text } = Typography
 
 function EmployeeList() {
+  const router = useRouter();
   const { data: employees = [], isLoading, isError } = useQuery({
     queryKey: ['employees'],
     queryFn: async () => {
@@ -48,7 +50,8 @@ function EmployeeList() {
                   <Text strong>{employee.name}</Text>
                 </Space>
               }
-              style={{ marginBottom: 16 }}
+              style={{ marginBottom: 16, cursor: 'pointer' }}
+              onClick={() => router.navigate({ to: `/employee/${employee.id}` })}
             >
               <Space orientation="vertical" style={{ width: '100%' }}>
                 <Text type="secondary">{employee.role}</Text>
